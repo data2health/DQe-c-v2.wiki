@@ -1,4 +1,4 @@
-#### Adding Clinical Indicator Tests
+### Adding Clinical Indicator Tests
 The main goal of the Indicators test is to assess the completeness or availability of different clinical metrics (Blood pressure, medications, smoking status, etc.) The final output of this test is a list of clinical variables and their relative missingness in patients. This is reported as, percentage of patients missing the queried concepts. The test is carried out in the Indicator.py file, but the variables for each test are in the Indicators.json file.
 
 The format of the Indicators.json is as such
