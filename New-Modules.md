@@ -79,7 +79,7 @@ self.DQTBL: object = {
                       "OMOPV5_0": pandas.read_csv("./CDMs/DQTBL_omop_v5_0.csv"),
                       "OMOPV5_2": pandas.read_csv("./CDMs/DQTBL_omop_v5_2.csv"),
                       "OMOPV5_3": pandas.read_csv("./CDMs/DQTBL_omop_v5_3.csv")
-                      **Add new common data models here**
+                      # ADD NEW COMMON DATA MODELS HERE
                      }[self.CDM]
 ```
 
