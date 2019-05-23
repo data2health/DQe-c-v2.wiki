@@ -6,7 +6,7 @@ The DQe-c-v2 tool is set up such that modules are independent of each other. Thi
 
 The query module reads in the config.json file, which has the set up information. Below is an example of a config.json file.
 
-Note: Each of the variables in the configuration file need to be filled in.
+**NOTE**: Each of the variables in the configuration file need to be filled in.
 ```
 "DBMS": "Database Management System",
 ```
@@ -49,27 +49,27 @@ Note: Each of the variables in the configuration file need to be filled in.
 ```
 ## What is the Query Module?
 
-The query module is what connects all of the individual modules as seen in the tool's structure diagram. It first reads in the configurations and creates the connections to the databases as well as saving other important information the user has inputted. The other modules then import the query module to use the database connection to query and create reports.
+The query module is what connects all of the individual modules as seen in the tool's <a href="https://github.com/data2health/DQe-c-v2/blob/master/README.md#module-workflow">diagram</a>. It first reads in the configurations and creates the connections to the databases as well as saving other important information the user has inputted. The other modules then import the query module to use the database connection to query and create reports.
 
 Here's an example of the config.json file being read in:
 ```
 with open(config_file) as json_file:
             self.config = json.load(json_file)
 
-        self.CDM: str = self.config["CDM"].upper()
-        if self.CDM == "":
-            raise NameError(f"A Common Data Model (CDM) has not been defined in {config_file}")
-        elif self.CDM not in ["PCORNET3","PCORNET31","OMOPV5_0","OMOPV5_2","OMOPV5_3"]:
-            raise NameError(f"{self.CDM} is not a valid Common Data Model")
+self.CDM: str = self.config["CDM"].upper()
+if self.CDM == "":
+    raise NameError(f"A Common Data Model (CDM) has not been defined in {config_file}")
+elif self.CDM not in ["PCORNET3","PCORNET31","OMOPV5_0","OMOPV5_2","OMOPV5_3"]:
+    raise NameError(f"{self.CDM} is not a valid Common Data Model")
 
-        self.organization: str = self.config["Organization"]
-        self._user: str = self.config["Credentials"]["User"]
-        self._password: str = self.config["Credentials"]["Password"]
-        self.database: str = self.config["database"]
-        self.host: str = self.config["ConnectionDetails"]["Host"]
-        self.port: str = self.config["ConnectionDetails"]["Port"]
-        self.schema: str = self.config["schema"]
-        self.vocab_schema: str = self.config["vocabulary schema"]
+self.organization: str = self.config["Organization"]
+self._user: str = self.config["Credentials"]["User"]
+self._password: str = self.config["Credentials"]["Password"]
+self.database: str = self.config["database"]
+self.host: str = self.config["ConnectionDetails"]["Host"]
+self.port: str = self.config["ConnectionDetails"]["Port"]
+self.schema: str = self.config["schema"]
+self.vocab_schema: str = self.config["vocabulary schema"]
 ```
 The query module also sets up the Database Management System (DBMS) using the Common Data Model (CDM) provided in the config.json file. If the DBMS you’re using is unique, then add the path to the new DBMS in the query module so that it is read in properly. For example:
 ```
@@ -82,23 +82,55 @@ self.DQTBL: object = {
                       # ADD NEW COMMON DATA MODELS HERE
                      }[self.CDM]
 ```
+**Note**:
+There is a file called diff.py which processes the datasets to reflect the current state of the database so that there are no errors running a query because a table does not exist. **If you are not going to use diff.py, please make sure to check for errors to ensure that the table exists before running your query**.
 
-Note:
-There is a file called diff.py which processes the datasets to reflect the current state of the database so that there are no errors running a query because a table does not exist. If you are not going to use diff.py, please make sure to check for errors to ensure that the table exists before running your query.
+Currently the tool has functions that set up connections to Oracle, PostgreSQL, Redshift, and SQL Server.
+```
+def Oracle(self):
+        conn = oracle.connect(self._user + "/" + self._password + "@" + self.database)
+        return conn
 
+def PostgreSQL(self):
+        conn = postgresql.connect(database=self.database,
+                                  user=self._user,
+                                  password=self._password,
+                                  host=self.host,
+                                  port=self.port)
+        return conn
+
+def Redshift(self):
+        conn = postgresql.connect(database=self.database,
+                                  user=self._user,
+                                  password=self._password,
+                                  host=self.host,
+                                  port=self.port)
+        return conn
+
+def SQLServer(self):
+        driver: str = self.config["ConnectionDetails"]["Driver"]
+        conn = sqlserver.connect("DRIVER=" + driver +
+                                 ";SERVER=" + self.host +
+                                 ";DATABASE=" + self.database +
+                                 ";UID=" + self._user +
+                                 ";PWD=" + self._password)
+        return conn
+```
 If you’re using a unique database, be sure to add the specific connection to the database. To keep in line with the current tool’s structure, you can add the specific connection in the query module which can later be imported in your module.
 
-The individual modules write all of the results to a .csv formatted file, which then is saved to a reports directory. The "outputReport" function is called from the query module to output the reports.
+Write tests in the new module keeping in mind that there should not be any dependencies with other modules **unless you specifically want that**.
 
-Write tests in the new module keeping in mind that there should not be any dependencies with other modules unless you specifically want that.
+For your queries, use the connection from the query module. Once the data is collected, the individual modules write all of the results to a .csv formatted file, which is then saved to a reports directory. The "outputReport" function is called from the query module to output the reports, which looks like this:
+```
+def outputReport(self, report_df, report_filename):
+    reportFolder = self.getOutputDirectory()
+    report_df.to_csv(f"{reportFolder}/{report_filename}", index=False)
+```
 
-For your queries, use the connection from the query module. Once the data is collected, then run the query function to output the report, which will write the result of your tests to a .csv file under the report folder the query file created.
-
-How to add visualizations?
+## How to add visualizations?
 
 All of the visualizations of the reports are created in the report markdown file (modules/report.Rmd), which is mostly written in R. To add a new visualization, add in the R code where you would like it to be displayed.
 
-How to run the tool?
+## How to run the tool?
 
 In order to run the new module, you need to import it in the DQe-c.py file and call it. The DQe-c.py file is the main file which runs the whole DQe-c tool and generates the HTML report with all of the visualizations.
-
