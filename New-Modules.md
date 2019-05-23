@@ -1,4 +1,4 @@
-# Adding a New Module
+## Adding a New Module
 
 The DQe-c-v2 tool is set up such that modules are independent of each other. This allows for an easy set up for users to add additional modules. The only requirement for any new module is that it needs to import the query.py file. This is because the query file is used to set up the tool. Any new modules that are added should live in the modules directory.
 
