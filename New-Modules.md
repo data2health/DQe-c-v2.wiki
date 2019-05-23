@@ -5,11 +5,48 @@ The DQe-c-v2 tool is set up such that modules are independent of each other. Thi
 # What is the query.py file?
 
 The query file reads in the config.json file, which has the set up information. Below is an example of a config.json file.
-```
-Config example
-```
-EXPLAIN CONFIG FILE!
 
+Each of the variables in the configuration file need to be filled in.
+```
+"DBMS": "Database Management System",
+```
+* Currently supported and tested options:
+    * "postgresql"
+    * "sql server"
+* Currently supported but untested options:
+    * "oracle"
+    * "redshift"
+
+"database": "name of the database",
+```
+"CDM": "Common Data Model",
+```
+* Current supported options:
+    * "OMOPV5_0"  # OMOP CDM version 5.0
+    * "OMOPV5_2"  # OMOP CDM version 5.2
+    * "OMOPV5_3"  # OMOP CDM version 5.3
+    * "PCORI3"    # PCORI version 3
+    * "PCORI31"   # PCORI version 3.1
+```
+"schema": "schema of your clinical tables",
+
+"vocabulary schema": "schema of your vocabulary tables?",
+
+"Credentials": {
+    "User": "username",
+    "Password": "password"
+},
+
+"ConnectionDetails": {
+    "Host": "ex. localhost",
+    "Port": "ex. 8080",
+    "Driver": "{ODBC Driver 13 for SQL Server}"  # This is only necessary for SQL Server
+},
+
+"Organization": "Name of your organization",
+
+"Name": "Who are you?"
+```
 Once the configurations are read in, the query file will create the connections to the databases, which will later be used in the modules.
 
 If you’re using a unique database, be sure to add the specific connection to the database. To keep in line with the current tool’s infrastructure, you can add the specific connection in the query file which you can later import in your module.
