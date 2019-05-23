@@ -2,11 +2,11 @@
 
 The DQe-c-v2 tool is set up such that modules are independent of each other. This allows for an easy set up for users to add additional modules. The only requirement for any new module is that it needs to import the query.py file. This is because the query file is used to set up the tool. Any new modules that are added should live in the modules directory.
 
-# What is the query.py file?
+## Setting Up the Configurations
 
-The query file reads in the config.json file, which has the set up information. Below is an example of a config.json file.
+The query module reads in the config.json file, which has the set up information. Below is an example of a config.json file.
 
-Each of the variables in the configuration file need to be filled in.
+Note: Each of the variables in the configuration file need to be filled in.
 ```
 "DBMS": "Database Management System",
 ```
@@ -47,20 +47,20 @@ Each of the variables in the configuration file need to be filled in.
 
 "Name": "Who are you?"
 ```
-Once the configurations are read in, the query file will create the connections to the databases, which will later be used in the modules.
+## What is the Query Module?
 
-If you’re using a unique database, be sure to add the specific connection to the database. To keep in line with the current tool’s infrastructure, you can add the specific connection in the query file which you can later import in your module.
+The query module is what connects all of the individual modules as seen in the tool's structure diagram. It first reads in the configurations and creates the connections to the databases as well as saving other important information the user has inputted. The other modules then import the query module to use the database connection to query and create reports. The individual modules write all of the results to a .csv formatted file, which then is saved to a reports directory. The "outputReport" function is called from the query module to output the reports.
 
-The query file also sets up the Database Management System (DBMS) using the Common Data Model (CDM) provided in the config.json file. If the DBMS you’re using is unique, then add the new DBMS in the query file so that it is read in properly.
+If you’re using a unique database, be sure to add the specific connection to the database. To keep in line with the current tool’s structure, you can add the specific connection in the query module which can later be imported in your module.
+
+The query module also sets up the Database Management System (DBMS) using the Common Data Model (CDM) provided in the config.json file. If the DBMS you’re using is unique, then add the path to the new DBMS in the query module so that it is read in properly.
 
 Note:
-There is a file called diff.py which processes the datasets to reflect the current state of the database so that there’re aren’t errors when running a query because a table doesn’t exist. If you’re not going to use diff.py, please make sure to check for errors to ensure that the table exists before running your query. 
+There is a file called diff.py which processes the datasets to reflect the current state of the database so that there are no errors running a query because a table does not exist. If you are not going to use diff.py, please make sure to check for errors to ensure that the table exists before running your query. 
 
-The query file also contains function calls to create reports which are saved in the report folder.
+Write tests in the new module keeping in mind that there should not be any dependencies with other modules unless you specifically want that.
 
-Write tests in the new module keeping in mind that there shouldn’t be any dependencies with other modules unless you specifically want that.
-
-For your queries, use the connection from the query file. Once the data is collected, then run the query function to output the report, which will write the result of your tests to a .csv file under the report folder the query file created.
+For your queries, use the connection from the query module. Once the data is collected, then run the query function to output the report, which will write the result of your tests to a .csv file under the report folder the query file created.
 
 How to add visualizations?
 
