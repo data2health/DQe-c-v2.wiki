@@ -49,14 +49,46 @@ Note: Each of the variables in the configuration file need to be filled in.
 ```
 ## What is the Query Module?
 
-The query module is what connects all of the individual modules as seen in the tool's structure diagram. It first reads in the configurations and creates the connections to the databases as well as saving other important information the user has inputted. The other modules then import the query module to use the database connection to query and create reports. The individual modules write all of the results to a .csv formatted file, which then is saved to a reports directory. The "outputReport" function is called from the query module to output the reports.
+The query module is what connects all of the individual modules as seen in the tool's structure diagram. It first reads in the configurations and creates the connections to the databases as well as saving other important information the user has inputted. The other modules then import the query module to use the database connection to query and create reports.
+
+Here's an example of how the config.json file is read in:
+```
+with open(config_file) as json_file:
+            self.config = json.load(json_file)
+
+        self.CDM: str = self.config["CDM"].upper()
+        if self.CDM == "":
+            raise NameError(f"A Common Data Model (CDM) has not been defined in {config_file}")
+        elif self.CDM not in ["PCORNET3","PCORNET31","OMOPV5_0","OMOPV5_2","OMOPV5_3"]:
+            raise NameError(f"{self.CDM} is not a valid Common Data Model")
+
+        self.organization: str = self.config["Organization"]
+        self._user: str = self.config["Credentials"]["User"]
+        self._password: str = self.config["Credentials"]["Password"]
+        self.database: str = self.config["database"]
+        self.host: str = self.config["ConnectionDetails"]["Host"]
+        self.port: str = self.config["ConnectionDetails"]["Port"]
+        self.schema: str = self.config["schema"]
+        self.vocab_schema: str = self.config["vocabulary schema"]
+```
+The query module also sets up the Database Management System (DBMS) using the Common Data Model (CDM) provided in the config.json file. If the DBMS you’re using is unique, then add the path to the new DBMS in the query module so that it is read in properly. For example:
+```
+self.DQTBL: object = {
+                      "PCORNET3": pandas.read_csv("./CDMs/DQTBL_pcornet_v3.csv"),
+                      "PCORNET31": pandas.read_csv("./CDMs/DQTBL_pcornet_v31.csv"),
+                      "OMOPV5_0": pandas.read_csv("./CDMs/DQTBL_omop_v5_0.csv"),
+                      "OMOPV5_2": pandas.read_csv("./CDMs/DQTBL_omop_v5_2.csv"),
+                      "OMOPV5_3": pandas.read_csv("./CDMs/DQTBL_omop_v5_3.csv")
+                      **Add new common data models here**
+                     }[self.CDM]
+```
+
+Note:
+There is a file called diff.py which processes the datasets to reflect the current state of the database so that there are no errors running a query because a table does not exist. If you are not going to use diff.py, please make sure to check for errors to ensure that the table exists before running your query.
 
 If you’re using a unique database, be sure to add the specific connection to the database. To keep in line with the current tool’s structure, you can add the specific connection in the query module which can later be imported in your module.
 
-The query module also sets up the Database Management System (DBMS) using the Common Data Model (CDM) provided in the config.json file. If the DBMS you’re using is unique, then add the path to the new DBMS in the query module so that it is read in properly.
-
-Note:
-There is a file called diff.py which processes the datasets to reflect the current state of the database so that there are no errors running a query because a table does not exist. If you are not going to use diff.py, please make sure to check for errors to ensure that the table exists before running your query. 
+The individual modules write all of the results to a .csv formatted file, which then is saved to a reports directory. The "outputReport" function is called from the query module to output the reports.
 
 Write tests in the new module keeping in mind that there should not be any dependencies with other modules unless you specifically want that.
 
