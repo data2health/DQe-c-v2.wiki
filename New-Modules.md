@@ -51,7 +51,7 @@ Note: Each of the variables in the configuration file need to be filled in.
 
 The query module is what connects all of the individual modules as seen in the tool's structure diagram. It first reads in the configurations and creates the connections to the databases as well as saving other important information the user has inputted. The other modules then import the query module to use the database connection to query and create reports.
 
-Here's an example of how the config.json file is read in:
+Here's an example of the config.json file being read in:
 ```
 with open(config_file) as json_file:
             self.config = json.load(json_file)
